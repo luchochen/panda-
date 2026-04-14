@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Pedido confirmado | Panda Wok{% endblock %}
+
+{% block content %}
+<div class="simple-page">
+    <div class="simple-card center-card">
+        <h2>Pedido confirmado</h2>
+        <p>Tu número de pedido es <strong>#{{ order.id }}</strong></p>
+        <p>En breve lo vamos a preparar.</p>
+        <a href="{{ url_for('store') }}" class="checkout-btn">Volver al menú</a>
+    </div>
+</div>
+{% endblock %}

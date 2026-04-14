@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% block title %}Pedidos en vivo | {{ site_settings.store_name }}{% endblock %}
+
+{% block content %}
+<div class="kanban-shell">
+    <div class="kanban-topbar">
+        <div>
+            <h1>Pedidos en vivo</h1>
+            <p>Tablero operativo del local</p>
+        </div>
+
+        <div class="kanban-top-actions">
+            <button type="button" id="enable-sound-btn" class="sound-btn">🔔 Activar sonido</button>
+            <span class="status-chip chip-red">{{ new_orders|length }} Nuevos</span>
+            <span class="status-chip chip-yellow">{{ preparing_orders|length }} En preparación</span>
+            <span class="status-chip chip-green">{{ ready_orders|length }} Listos</span>
+            <a href="{{ url_for('admin_dashboard') }}" class="ghost-btn">Volver</a>
+        </div>
+    </div>
+
+    <div class="kanban-board three-cols">
+        <section class="kanban-column">
+            <div class="kanban-column-head">
+                <div class="kanban-title-wrap">
+                    <span class="kanban-dot red-dot"></span>
+                    <h2>Nuevos pedidos</h2>
+                </div>
+                <span class="kanban-count">{{ new_orders|length }}</span>
+            </div>
+
+            <div class="kanban-cards">
+                {% for order in new_orders %}
+                <article class="kanban-card {% if order.status == 'Pendiente de pago' %}payment-pending-card{% endif %}">
+                    <div class="kanban-card-top">
+                        <div>
+                            <h3>#{{ order.id }}</h3>
+                            <p>{{ order.customer_name }}</p>
+                        </div>
+                        <strong>${{ '%.0f'|format(order.total) }}</strong>
+                    </div>
+
+                    <div class="kanban-meta">
+                        <span>{{ order.customer_phone }}</span>
+                        <span>{{ order.customer_address }}</span>
+                    </div>
+
+                    <div class="kanban-time-line">
+                        <span class="time-chip">🕒 {{ order.elapsed_text }}</span>
+                        {% if order.status == 'Pendiente de pago' %}
+                        <span class="payment-chip">Transferencia pendiente</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="kanban-items">
+                        {% for item in order.items %}
+                        <div class="kanban-item-line">
+                            <span>• {{ item.quantity }}x {{ item.product_name }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if order.notes %}
+                    <div class="kanban-notes">
+                        <strong>Obs:</strong>
+                        <p>{{ order.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" class="kanban-form stop-alarm-form">
+                        <input type="hidden" name="status" value="En preparación">
+                        <button type="submit" class="kanban-btn red-btn">Aceptar pedido</button>
+                    </form>
+                </article>
+                {% else %}
+                <div class="kanban-empty">No hay pedidos nuevos.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="kanban-column">
+            <div class="kanban-column-head">
+                <div class="kanban-title-wrap">
+                    <span class="kanban-dot yellow-dot"></span>
+                    <h2>Preparando</h2>
+                </div>
+                <span class="kanban-count">{{ preparing_orders|length }}</span>
+            </div>
+
+            <div class="kanban-cards">
+                {% for order in preparing_orders %}
+                <article class="kanban-card">
+                    <div class="kanban-card-top">
+                        <div>
+                            <h3>#{{ order.id }}</h3>
+                            <p>{{ order.customer_name }}</p>
+                        </div>
+                        <strong>${{ '%.0f'|format(order.total) }}</strong>
+                    </div>
+
+                    <div class="kanban-meta">
+                        <span>{{ order.customer_phone }}</span>
+                        <span>{{ order.customer_address }}</span>
+                    </div>
+
+                    <div class="kanban-time-line">
+                        <span class="time-chip">🕒 {{ order.elapsed_text }}</span>
+                    </div>
+
+                    <div class="kanban-items">
+                        {% for item in order.items %}
+                        <div class="kanban-item-line">
+                            <span>• {{ item.quantity }}x {{ item.product_name }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if order.notes %}
+                    <div class="kanban-notes">
+                        <strong>Obs:</strong>
+                        <p>{{ order.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" class="kanban-form stop-alarm-form">
+                        <input type="hidden" name="status" value="Listo para entregar">
+                        <button type="submit" class="kanban-btn yellow-btn">Listo para entregar</button>
+                    </form>
+                </article>
+                {% else %}
+                <div class="kanban-empty">No hay pedidos en preparación.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="kanban-column">
+            <div class="kanban-column-head">
+                <div class="kanban-title-wrap">
+                    <span class="kanban-dot green-dot"></span>
+                    <h2>Listos</h2>
+                </div>
+                <span class="kanban-count">{{ ready_orders|length }}</span>
+            </div>
+
+            <div class="kanban-cards">
+                {% for order in ready_orders %}
+                <article class="kanban-card">
+                    <div class="kanban-card-top">
+                        <div>
+                            <h3>#{{ order.id }}</h3>
+                            <p>{{ order.customer_name }}</p>
+                        </div>
+                        <strong>${{ '%.0f'|format(order.total) }}</strong>
+                    </div>
+
+                    <div class="kanban-meta">
+                        <span>{{ order.customer_phone }}</span>
+                        <span>{{ order.customer_address }}</span>
+                    </div>
+
+                    <div class="kanban-time-line">
+                        <span class="time-chip">🕒 {{ order.elapsed_text }}</span>
+                    </div>
+
+                    <div class="kanban-items">
+                        {% for item in order.items %}
+                        <div class="kanban-item-line">
+                            <span>• {{ item.quantity }}x {{ item.product_name }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if order.notes %}
+                    <div class="kanban-notes">
+                        <strong>Obs:</strong>
+                        <p>{{ order.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="kanban-actions-double">
+                        <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" class="kanban-form stop-alarm-form">
+                            <input type="hidden" name="status" value="En camino">
+                            <button type="submit" class="kanban-btn green-btn">Marcar en camino</button>
+                        </form>
+
+                        <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" class="kanban-form stop-alarm-form">
+                            <input type="hidden" name="status" value="Entregado">
+                            <button type="submit" class="kanban-btn dark-btn">Marcar entregado</button>
+                        </form>
+                    </div>
+                </article>
+                {% else %}
+                <div class="kanban-empty">No hay pedidos listos.</div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const latestNewOrderId = Number("{{ latest_new_order_id }}");
+    const storageKey = "panda_wok_last_new_order_id";
+    const soundEnabledKey = "panda_wok_sound_enabled";
+    const alarmRingingKey = "panda_wok_alarm_ringing";
+    const soundButton = document.getElementById("enable-sound-btn");
+
+    let audioContext = null;
+    let alarmInterval = null;
+
+    function createAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioContext) {
+            audioContext = new AudioContextClass();
+        }
+        return audioContext;
+    }
+
+    function playSingleLongBeep() {
+        const ctx = createAudioContext();
+        if (!ctx) return;
+
+        if (ctx.state === "suspended") {
+            ctx.resume();
+        }
+
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+
+        oscillator.type = "square";
+        oscillator.frequency.setValueAtTime(740, ctx.currentTime);
+        oscillator.frequency.linearRampToValueAtTime(880, ctx.currentTime + 0.45);
+
+        gainNode.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.03);
+        gainNode.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.45);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.95);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        oscillator.start(ctx.currentTime);
+        oscillator.stop(ctx.currentTime + 0.95);
+    }
+
+    function startAlarmLoop() {
+        if (alarmInterval) return;
+        localStorage.setItem(alarmRingingKey, "1");
+        playSingleLongBeep();
+        alarmInterval = setInterval(() => {
+            playSingleLongBeep();
+        }, 1400);
+    }
+
+    function stopAlarmLoop() {
+        if (alarmInterval) {
+            clearInterval(alarmInterval);
+            alarmInterval = null;
+        }
+        localStorage.setItem(alarmRingingKey, "0");
+    }
+
+    function updateSoundButtonUI() {
+        const enabled = localStorage.getItem(soundEnabledKey) === "1";
+        if (enabled) {
+            soundButton.textContent = "🔔 Sonido activado";
+            soundButton.classList.add("sound-enabled");
+        } else {
+            soundButton.textContent = "🔕 Sonido desactivado";
+            soundButton.classList.remove("sound-enabled");
+        }
+    }
+
+    soundButton.addEventListener("click", function () {
+        const enabled = localStorage.getItem(soundEnabledKey) === "1";
+
+        createAudioContext();
+
+        if (enabled) {
+            localStorage.setItem(soundEnabledKey, "0");
+            stopAlarmLoop();
+        } else {
+            localStorage.setItem(soundEnabledKey, "1");
+            playSingleLongBeep();
+        }
+
+        updateSoundButtonUI();
+    });
+
+    document.querySelectorAll(".stop-alarm-form").forEach(form => {
+        form.addEventListener("submit", function () {
+            stopAlarmLoop();
+        });
+    });
+
+    createAudioContext();
+    updateSoundButtonUI();
+
+    const previousValue = localStorage.getItem(storageKey);
+    const previousId = previousValue ? Number(previousValue) : 0;
+    const soundEnabled = localStorage.getItem(soundEnabledKey) === "1";
+    const alarmWasRinging = localStorage.getItem(alarmRingingKey) === "1";
+
+    if (latestNewOrderId > 0 && previousId === 0) {
+        localStorage.setItem(storageKey, String(latestNewOrderId));
+    }
+
+    if (soundEnabled && alarmWasRinging) {
+        startAlarmLoop();
+    }
+
+    async function pollOrders() {
+        try {
+            const response = await fetch("/admin/orders/data", { cache: "no-store" });
+            if (!response.ok) return;
+
+            const data = await response.json();
+            if (!data.ok) return;
+
+            const currentLatest = Number(data.latest_new_order_id || 0);
+            const storedLatest = Number(localStorage.getItem(storageKey) || 0);
+            const enabled = localStorage.getItem(soundEnabledKey) === "1";
+
+            if (currentLatest > storedLatest) {
+                localStorage.setItem(storageKey, String(currentLatest));
+
+                if (enabled) {
+                    startAlarmLoop();
+                }
+
+                setTimeout(function () {
+                    window.location.reload();
+                }, 700);
+            }
+        } catch (error) {
+            console.log("No se pudo consultar pedidos:", error);
+        }
+    }
+
+    setInterval(pollOrders, 5000);
+});
+</script>
+{% endblock %}

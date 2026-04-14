@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% block title %}{{ settings.store_name }} | Menú{% endblock %}
+
+{% block content %}
+<div class="store-shell">
+    <header class="store-topbar">
+        <div class="brand-area">
+            {% if settings.logo %}
+                <img src="{{ url_for('static', filename='uploads/' + settings.logo) }}" alt="Logo" class="brand-logo-img">
+            {% else %}
+                <div class="brand-logo">🐼</div>
+            {% endif %}
+            <div>
+                <div class="brand-title-row">
+                    <h1>{{ settings.store_name }}</h1>
+                    <span class="store-stars">★★★★★</span>
+                </div>
+                <p>{{ settings.tagline }}</p>
+            </div>
+        </div>
+
+        <div class="topbar-actions">
+            <a href="{{ url_for('admin_login') }}" class="ghost-btn">Admin</a>
+            <a href="{{ url_for('view_cart') }}" class="cart-pill">🛒 {{ cart_count }} · ${{ '%.0f'|format(cart_total) }}</a>
+        </div>
+    </header>
+
+    <section class="store-hero">
+        <div class="store-cover"></div>
+        <div class="store-header-card">
+            {% if settings.logo %}
+                <img src="{{ url_for('static', filename='uploads/' + settings.logo) }}" alt="Logo" class="store-avatar-img">
+            {% else %}
+                <div class="store-avatar">🐼</div>
+            {% endif %}
+            <div class="store-header-text">
+                <div class="brand-title-row">
+                    <h2>{{ settings.cover_title }}</h2>
+                    <span class="store-stars large-stars">★★★★★</span>
+                </div>
+                <p>{{ settings.cover_subtitle }}</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="store-content">
+        <main class="store-main">
+            <form method="GET" action="{{ url_for('store') }}" class="search-form">
+                <input type="text" name="q" placeholder="Buscar productos..." value="{{ q }}">
+                <button type="submit">Buscar</button>
+            </form>
+
+            <div class="category-pills">
+                <a href="#mas-vendidos" class="pill active">Más vendidos</a>
+                <a href="#destacados" class="pill">Destacados</a>
+                {% for category in categories %}
+                    <a href="#cat-{{ category.id }}" class="pill">{{ category.name }}</a>
+                {% endfor %}
+            </div>
+
+            {% if q %}
+            <section class="menu-section">
+                <h3>Resultados para “{{ q }}”</h3>
+            </section>
+            {% endif %}
+
+            <section id="mas-vendidos" class="menu-section">
+                <h3>Más vendidos</h3>
+                <div class="products-grid">
+                    {% for product in best_seller_products %}
+                    <article class="food-card">
+                        <div class="food-card-text">
+                            <h4>{{ product.name }}</h4>
+                            <p>{{ product.description }}</p>
+                            <strong>${{ '%.0f'|format(product.price) }}</strong>
+                        </div>
+                        <div class="food-card-side">
+                            {% if product.image %}
+                                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                            {% else %}
+                                <div class="food-image-placeholder">🍜</div>
+                            {% endif %}
+                            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="add-btn">+</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% else %}
+                    <div class="empty-box">Todavía no hay productos vendidos.</div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section id="destacados" class="menu-section">
+                <h3>Productos destacados</h3>
+                <div class="products-grid">
+                    {% for product in featured_products %}
+                    <article class="food-card">
+                        <div class="food-card-text">
+                            <h4>{{ product.name }}</h4>
+                            <p>{{ product.description }}</p>
+                            <strong>${{ '%.0f'|format(product.price) }}</strong>
+                        </div>
+                        <div class="food-card-side">
+                            {% if product.image %}
+                                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                            {% else %}
+                                <div class="food-image-placeholder">🍜</div>
+                            {% endif %}
+                            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="add-btn">+</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% else %}
+                    <div class="empty-box">No hay productos destacados.</div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {% for category in categories %}
+            <section id="cat-{{ category.id }}" class="menu-section">
+                <h3>{{ category.name }}</h3>
+                <div class="products-grid">
+                    {% for product in grouped_products[category.id] %}
+                    <article class="food-card">
+                        <div class="food-card-text">
+                            <h4>{{ product.name }}</h4>
+                            <p>{{ product.description }}</p>
+                            <strong>${{ '%.0f'|format(product.price) }}</strong>
+                        </div>
+                        <div class="food-card-side">
+                            {% if product.image %}
+                                <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                            {% else %}
+                                <div class="food-image-placeholder">🍱</div>
+                            {% endif %}
+                            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="add-btn">+</button>
+                            </form>
+                        </div>
+                    </article>
+                    {% else %}
+                    <div class="empty-box">No hay productos en esta categoría.</div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+        </main>
+
+        <aside class="store-cart">
+            <div class="cart-box">
+                <h3>Mi pedido</h3>
+                {% if cart_count > 0 %}
+                    <div class="mini-cart-list">
+                        {% for pid, item in session.get('cart', {}).items() %}
+                        <div class="mini-cart-item">
+                            <div>
+                                <strong>{{ item.name }}</strong>
+                                <p>x{{ item.quantity }}</p>
+                            </div>
+                            <span>${{ '%.0f'|format(item.price * item.quantity) }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mini-cart-total">
+                        <strong>Total</strong>
+                        <strong>${{ '%.0f'|format(cart_total) }}</strong>
+                    </div>
+                    <a href="{{ url_for('view_cart') }}" class="checkout-btn">Ver pedido</a>
+                {% else %}
+                    <div class="empty-cart-state">
+                        <div class="empty-cart-icon">🧾</div>
+                        <p>Tu pedido está vacío</p>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Admin | {{ settings.store_name }}{% endblock %}
+
+{% block content %}
+<div class="admin-shell">
+    <div class="admin-header">
+        <div>
+            <h1>Panel {{ settings.store_name }}</h1>
+            <p>Acá modificás todo desde la misma web.</p>
+        </div>
+        <div class="admin-header-actions">
+            <a href="{{ url_for('store') }}" class="ghost-btn">Ver tienda</a>
+            <a href="{{ url_for('admin_settings') }}" class="ghost-btn">Configuración</a>
+            <a href="{{ url_for('admin_orders') }}" class="ghost-btn">Comandas</a>
+            <a href="{{ url_for('admin_logout') }}" class="delete-btn">Salir</a>
+        </div>
+    </div>
+
+    <div class="admin-grid">
+        <section class="admin-card">
+            <div class="section-top">
+                <h2>Categorías</h2>
+                <a href="{{ url_for('create_category') }}" class="primary-btn">Nueva categoría</a>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Orden</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                        <tr>
+                            <td>{{ category.name }}</td>
+                            <td>{{ category.sort_order }}</td>
+                            <td>{{ 'Activa' if category.active else 'Oculta' }}</td>
+                            <td class="actions-cell">
+                                <a href="{{ url_for('edit_category', category_id=category.id) }}" class="ghost-btn small-btn">Editar</a>
+                                <form method="POST" action="{{ url_for('delete_category', category_id=category.id) }}">
+                                    <button type="submit" class="delete-btn small-btn">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">No hay categorías.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <div class="section-top">
+                <h2>Productos</h2>
+                <a href="{{ url_for('create_product') }}" class="primary-btn">Nuevo producto</a>
+            </div>
+
+            <div class="admin-products-grid">
+                {% for product in products %}
+                <article class="admin-product-card">
+                    {% if product.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="admin-no-image">🍜</div>
+                    {% endif %}
+                    <div class="admin-product-body">
+                        <span class="tag">{{ product.category.name }}</span>
+                        <h3>{{ product.name }}</h3>
+                        <p>{{ product.description }}</p>
+                        <strong>${{ '%.0f'|format(product.price) }}</strong>
+                        <div class="card-badges">
+                            <span class="mini-badge">{{ 'Visible' if product.active else 'Oculto' }}</span>
+                            {% if product.featured %}<span class="mini-badge accent-badge">Destacado</span>{% endif %}
+                        </div>
+                        <div class="card-actions">
+                            <a href="{{ url_for('edit_product', product_id=product.id) }}" class="ghost-btn small-btn">Editar</a>
+                            <form method="POST" action="{{ url_for('delete_product', product_id=product.id) }}">
+                                <button type="submit" class="delete-btn small-btn">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+                {% else %}
+                <div class="empty-box">No hay productos cargados.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <div class="section-top">
+                <h2>Últimas comandas</h2>
+                <a href="{{ url_for('admin_orders') }}" class="ghost-btn">Ver todas</a>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Cliente</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>${{ '%.0f'|format(order.total) }}</td>
+                            <td>{{ order.status }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4">No hay pedidos todavía.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

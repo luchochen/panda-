@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Categoría | Panda Wok{% endblock %}
+
+{% block content %}
+<div class="simple-page">
+    <div class="simple-card">
+        <h2>{{ 'Editar categoría' if category else 'Nueva categoría' }}</h2>
+
+        <form method="POST" class="admin-form">
+            <input type="text" name="name" placeholder="Nombre de categoría" value="{{ category.name if category else '' }}" required>
+            <input type="number" name="sort_order" placeholder="Orden" value="{{ category.sort_order if category else 0 }}" required>
+
+            <label class="check-line">
+                <input type="checkbox" name="active" {% if category and category.active %}checked{% elif not category %}checked{% endif %}>
+                Categoría visible
+            </label>
+
+            <button type="submit" class="primary-btn">Guardar categoría</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

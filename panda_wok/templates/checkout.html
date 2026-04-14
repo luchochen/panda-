@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Finalizar pedido | {{ settings.store_name }}{% endblock %}
+
+{% block content %}
+<div class="simple-page">
+    <div class="checkout-layout">
+        <div class="simple-card">
+            <h2>Datos de entrega</h2>
+
+            <form method="POST" class="admin-form">
+                <input type="text" name="customer_name" placeholder="Nombre y apellido" required>
+                <input type="text" name="customer_phone" placeholder="Teléfono" required>
+                <input type="text" name="customer_address" placeholder="Dirección" required>
+
+                <label class="form-label">Método de pago</label>
+                <select name="payment_method" id="payment_method" required>
+                    <option value="cash">Efectivo</option>
+                    <option value="transfer">Transferencia</option>
+                </select>
+
+                <div id="transfer-box" class="transfer-box" style="display:none;">
+                    <h3>Datos para transferir</h3>
+                    <div class="transfer-row">
+                        <span>Alias</span>
+                        <strong>pandawok</strong>
+                    </div>
+                    <div class="transfer-row">
+                        <span>Titular</span>
+                        <strong>Luciano Chen</strong>
+                    </div>
+                    <div class="transfer-row">
+                        <span>Banco</span>
+                        <strong>Lemon</strong>
+                    </div>
+                    <p class="transfer-help">Envia el comprobante por whatsapp</p>
+                </div>
+
+                <textarea name="notes" placeholder="Observaciones del pedido"></textarea>
+
+                <button type="submit" class="primary-btn">Confirmar pedido</button>
+            </form>
+        </div>
+
+        <div class="simple-card">
+            <h2>Resumen</h2>
+
+            {% for pid, item in cart.items() %}
+            <div class="summary-row">
+                <span>{{ item.name }} x{{ item.quantity }}</span>
+                <strong>${{ '%.0f'|format(item.price * item.quantity) }}</strong>
+            </div>
+            {% endfor %}
+
+            <hr>
+
+            <div class="summary-row">
+                <span>Total</span>
+                <strong>${{ '%.0f'|format(cart_total) }}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const paymentSelect = document.getElementById("payment_method");
+    const transferBox = document.getElementById("transfer-box");
+
+    function toggleTransferBox() {
+        if (paymentSelect.value === "transfer") {
+            transferBox.style.display = "block";
+        } else {
+            transferBox.style.display = "none";
+        }
+    }
+
+    paymentSelect.addEventListener("change", toggleTransferBox);
+    toggleTransferBox();
+});
+</script>
+{% endblock %}

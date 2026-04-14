@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Carrito | Panda Wok{% endblock %}
+
+{% block content %}
+<div class="simple-page">
+    <div class="simple-card wide-card">
+        <div class="page-head">
+            <h2>Tu pedido</h2>
+            <a href="{{ url_for('store') }}" class="ghost-btn">Seguir comprando</a>
+        </div>
+
+        {% if cart %}
+            <div class="cart-list">
+                {% for pid, item in cart.items() %}
+                <div class="cart-row">
+                    <div>
+                        <h4>{{ item.name }}</h4>
+                        <p>${{ '%.0f'|format(item.price) }} por unidad</p>
+                    </div>
+
+                    <form action="{{ url_for('update_cart', product_id=pid) }}" method="POST" class="qty-form">
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="0">
+                        <button type="submit">Actualizar</button>
+                    </form>
+
+                    <strong>${{ '%.0f'|format(item.price * item.quantity) }}</strong>
+
+                    <form action="{{ url_for('remove_from_cart', product_id=pid) }}" method="POST">
+                        <button type="submit" class="delete-btn">Quitar</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-footer">
+                <h3>Total: ${{ '%.0f'|format(cart_total) }}</h3>
+                <a href="{{ url_for('checkout') }}" class="checkout-btn">Finalizar pedido</a>
+            </div>
+        {% else %}
+            <div class="empty-box">No agregaste productos todavía.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
