@@ -29,21 +29,24 @@ button,input,select,textarea{font:inherit}
 
 .flash-wrap{
   position:fixed;
-  top:18px;
+  top:10px;
   left:50%;
   transform:translateX(-50%);
   z-index:9999;
   display:grid;
-  gap:10px;
-  width:min(92vw, 420px);
+  gap:8px;
+  width:auto;
+  max-width:min(90vw, 280px);
   pointer-events:none;
 }
 .flash{
   color:#fff;
-  padding:14px 18px;
-  border-radius:16px;
-  box-shadow:0 18px 40px rgba(0,0,0,.18);
-  font-weight:800;
+  padding:10px 14px;
+  border-radius:12px;
+  box-shadow:0 10px 24px rgba(0,0,0,.14);
+  font-weight:700;
+  font-size:14px;
+  line-height:1.2;
   text-align:center;
   pointer-events:auto;
 }
