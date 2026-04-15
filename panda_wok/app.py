@@ -35,7 +35,10 @@ class SiteSetting(db.Model):
     tagline = db.Column(db.String(255), default="Wok, sushi y sabores orientales")
     logo = db.Column(db.String(255), nullable=True)
     cover_title = db.Column(db.String(255), default="Panda Wok")
-    cover_subtitle = db.Column(db.String(255), default="Delivery rápido · Menú online · Pedí fácil")
+    cover_subtitle = db.Column(
+        db.String(255),
+        default="Delivery rápido · Menú online · Pedí fácil"
+    )
 
 
 class Category(db.Model):
@@ -67,7 +70,12 @@ class Order(db.Model):
     status = db.Column(db.String(50), default="Pendiente")
     total = db.Column(db.Float, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    items = db.relationship("OrderItem", backref="order", lazy=True, cascade="all, delete-orphan")
+    items = db.relationship(
+        "OrderItem",
+        backref="order",
+        lazy=True,
+        cascade="all, delete-orphan"
+    )
 
 
 class OrderItem(db.Model):
@@ -200,6 +208,12 @@ def seed_data():
         db.session.commit()
 
 
+def initialize_database():
+    with app.app_context():
+        db.create_all()
+        seed_data()
+
+
 # =========================
 # STORE
 # =========================
@@ -208,7 +222,10 @@ def store():
     q = request.args.get("q", "").strip()
     settings = get_settings()
 
-    categories = Category.query.filter_by(active=True).order_by(Category.sort_order.asc(), Category.name.asc()).all()
+    categories = Category.query.filter_by(active=True).order_by(
+        Category.sort_order.asc(),
+        Category.name.asc()
+    ).all()
 
     products_query = Product.query.filter_by(active=True)
 
@@ -225,9 +242,14 @@ def store():
 
     grouped_products = {}
     for category in categories:
-        grouped_products[category.id] = [p for p in products if p.category_id == category.id]
+        grouped_products[category.id] = [
+            p for p in products if p.category_id == category.id
+        ]
 
-    featured_products = Product.query.filter_by(active=True, featured=True).order_by(Product.created_at.desc()).limit(8).all()
+    featured_products = Product.query.filter_by(
+        active=True,
+        featured=True
+    ).order_by(Product.created_at.desc()).limit(8).all()
 
     best_sellers = (
         db.session.query(
@@ -412,7 +434,10 @@ def admin_login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "").strip()
 
-        if username == os.getenv("ADMIN_USER") and password == os.getenv("ADMIN_PASS"):
+        admin_user = os.getenv("ADMIN_USER", "admin")
+        admin_pass = os.getenv("ADMIN_PASS", "1234")
+
+        if username == admin_user and password == admin_pass:
             session["admin_logged_in"] = True
             flash("Sesión iniciada", "success")
             return redirect(url_for("admin_dashboard"))
@@ -701,11 +726,9 @@ def update_order_status(order_id):
     return redirect(url_for("admin_orders"))
 
 
-if __name__ == "__main__":
-    with app.app_context():
-        db.create_all()
-        seed_data()
-        print("Base lista")
+# Inicializar BD también en producción (gunicorn / Render)
+initialize_database()
 
+if __name__ == "__main__":
     print("Servidor iniciado en http://127.0.0.1:5000")
     app.run(host="127.0.0.1", port=5000, debug=True)
